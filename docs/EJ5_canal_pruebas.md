@@ -3,7 +3,7 @@
 > Subir a Play Console requiere una cuenta de desarrollador (USD 25) y TestFlight
 > requiere el Apple Developer Program (USD 99/año). Aquí se documenta la
 > **simulación** completa del proceso con el artefacto real ya generado
-> (`app-release.aab`, `1.0.0+1`, firmado con la upload key).
+> (`app-prod-release.aab`, `1.0.0+1`, firmado con la upload key).
 
 ---
 
@@ -18,7 +18,7 @@ con las 3 ABIs — Play entrega a cada teléfono un APK optimizado de ~8–10 MB
 | 2 | *Panel → Configura tu app* | Completar: acceso a la app (sin restricciones), anuncios (**No**), clasificación de contenido (IARC), público objetivo (13+), Data safety (**no recopila**), política de privacidad (URL) |
 | 3 | *Prueba → Prueba interna → Testers* | Crear lista de correo `beta-interna` con los correos de los 5 testers del equipo |
 | 4 | *Prueba interna → Crear versión* | Aceptar **Play App Signing** (Google guarda la clave final; nosotros solo la upload key) |
-| 5 | Subir `app-release.aab` | Play detecta `versionCode 1`, `versionName 1.0.0`, `pe.edu.unsaac.ds2.pendientes` |
+| 5 | Subir `app-prod-release.aab` | Play detecta `versionCode 1`, `versionName 1.0.0`, `pe.edu.unsaac.ds2.pendientes` |
 | 6 | Nombre de la versión / notas | `1.0.0 (1)` · `<es-419>Primera beta interna: crear, completar y borrar tareas.</es-419>` |
 | 7 | *Revisar versión → Iniciar lanzamiento en Prueba interna* | Disponible en minutos |
 | 8 | *Testers → Copiar enlace* | Se comparte el enlace de aceptación (opt-in) con los testers |

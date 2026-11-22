@@ -15,7 +15,7 @@
 | **Capturas de pantalla** | ⏳ Pendiente | Recursos gráficos listos en `store/` (ícono 512, ícono 1024, feature graphic 1024×500). Las capturas del teléfono se toman cuando la app esté terminada (mín. 2 en Play; iPhone 6.9"/6.5" en App Store). |
 | **Clasificación de contenido** | 🟡 Preparado | Respuestas del cuestionario IARC y Age Rating documentadas en `docs/EJ4_ficha_tiendas.md` (→ PEGI 3 / 4+). Se envían al crear la app en cada consola. |
 | **Pruebas en canal beta** | 🟡 Simulado | `flutter test` **8/8** ✅ (incluye accesibilidad), `flutter analyze` sin issues ✅, APK release instalado y probado en un teléfono físico. Proceso escalonado interno → cerrado → abierto → producción con métricas y 5 hallazgos resueltos en `docs/EJ5_canal_pruebas.md`. Subida real pendiente de cuentas. |
-| **Textos de la ficha** | ✅ Cumplido | `python tool/verificar_ficha.py` (también corre en el CI): nombre 25/30, descripción breve 79/80, completa 894/4000, subtítulo 30/30, keywords 95/100 sin repetidos. |
+| **Textos de la ficha** | ✅ Cumplido | `python tool/verificar_ficha.py` (también corre en el CI): nombre 25/30, descripción breve 79/80, completa 888/4000, subtítulo 30/30, keywords 95/100 sin repetidos. |
 | **Datos de contacto y soporte** | ✅ Cumplido | Correo de soporte `weboweboready2@gmail.com` en la app, la política y las fichas. Página de soporte pública (obligatoria en App Store): `https://linozetak.github.io/pendientes/` (`docs/index.md`). |
 
 **Resumen:** 6 cumplidos · 3 parciales/preparados (IPA, clasificación y beta real, que dependen de Mac y cuentas pagadas) · 1 pendiente (capturas).

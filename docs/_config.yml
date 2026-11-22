@@ -1,0 +1,12 @@
+# GitHub Pages (Settings > Pages > Deploy from a branch > main /docs)
+# Publica solo la página de soporte y la política de privacidad;
+# los informes de la práctica quedan en el repo pero fuera del sitio.
+title: Pendientes
+description: Lista de tareas local — soporte y política de privacidad
+theme: jekyll-theme-minimal
+exclude:
+  - EJ3_build_ios.md
+  - EJ4_ficha_tiendas.md
+  - EJ5_canal_pruebas.md
+  - EJ6_auditoria_final.md
+  - accesibilidad.md

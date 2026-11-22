@@ -1,0 +1,111 @@
+# Guía 13 - Rúbrica "Firma y generación de builds" (nivel 4):
+# automatiza el proceso de firma con CI/CD y protege las credenciales.
+#
+# - En cada push / PR: analyze + test + APK dev (sin firmar con la upload key).
+# - Al crear un tag v* (ej. v1.0.0+2): AAB prod firmado con la upload key.
+#
+# La keystore NUNCA está en el repo. Se guarda en GitHub > Settings >
+# Secrets and variables > Actions:
+#   ANDROID_KEYSTORE_BASE64   -> base64 del upload-keystore.jks
+#   ANDROID_KEYSTORE_PASSWORD -> storePassword
+#   ANDROID_KEY_PASSWORD      -> keyPassword
+#   ANDROID_KEY_ALIAS         -> upload
+name: Android CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    name: Analyze + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Verificar límites de la ficha de tienda
+        run: |
+          pip install pillow
+          python3 tool/verificar_ficha.py
+
+  build_dev:
+    name: APK dev (pruebas)
+    needs: calidad
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter build apk --release --flavor dev
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pendientes-dev-apk
+          path: build/app/outputs/flutter-apk/app-dev-release.apk
+
+  release_prod:
+    name: AAB prod firmado
+    needs: calidad
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Restaurar keystore desde los secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Faltan los secrets de firma (ver cabecera del workflow)"; exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          cat > android/key.properties <<EOF
+          storePassword=$STORE_PASS
+          keyPassword=$KEY_PASS
+          keyAlias=$KEY_ALIAS
+          storeFile=$RUNNER_TEMP/upload-keystore.jks
+          EOF
+
+      - name: Build AAB prod firmado
+        run: flutter build appbundle --release --flavor prod
+
+      - name: Verificar firma con la upload key
+        run: jarsigner -verify build/app/outputs/bundle/prodRelease/app-prod-release.aab
+
+      - name: Borrar credenciales del runner
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/upload-keystore.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pendientes-prod-aab
+          path: build/app/outputs/bundle/prodRelease/app-prod-release.aab
